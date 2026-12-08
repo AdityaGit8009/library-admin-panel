@@ -16,11 +16,16 @@ function subscribe(onChange: () => void) {
     onChange()
     schedule()
   }
+  function refreshOnVisible() {
+    if (document.visibilityState === "visible") refresh()
+  }
   schedule()
   window.addEventListener("focus", refresh)
+  document.addEventListener("visibilitychange", refreshOnVisible)
   return () => {
     window.clearTimeout(timer)
     window.removeEventListener("focus", refresh)
+    document.removeEventListener("visibilitychange", refreshOnVisible)
   }
 }
 
