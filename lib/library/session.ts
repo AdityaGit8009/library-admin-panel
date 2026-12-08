@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { normalizeIsbn } from "./isbn.ts"
 
 const id = z.number().int().positive()
 const book = z.object({
@@ -30,7 +31,29 @@ export function readLibrarySession(value: string | null): LibraryRecords | undef
   if (!value) return
   try {
     const result = savedSession.safeParse(JSON.parse(value))
-    return result.success ? result.data.records : undefined
+    if (!result.success) return
+
+    const { books, members, loans } = result.data.records
+    return {
+      books,
+      members,
+      loans: loans.map((entry) => {
+        const isbn = normalizeIsbn(entry.book.isbn)
+        const email = entry.member.email.toLowerCase()
+        const matchedBooks = entry.bookId === undefined && isbn
+          ? books.filter((book) => normalizeIsbn(book.isbn) === isbn)
+          : []
+        const matchedMembers = entry.memberId === undefined && email
+          ? members.filter((member) => member.email.toLowerCase() === email)
+          : []
+
+        return {
+          ...entry,
+          ...(matchedBooks.length === 1 && { bookId: matchedBooks[0].id }),
+          ...(matchedMembers.length === 1 && { memberId: matchedMembers[0].id }),
+        }
+      }),
+    }
   } catch {
     return undefined
   }
