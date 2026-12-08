@@ -2,6 +2,8 @@
 
 LibraryHub is an interactive library administration demo built with Next.js, React, and TypeScript. A librarian can look up a title by ISBN, update a member's details, or record a book return. The catalog, member directory, and circulation desk share one set of records. Changes stay in the current browser tab's session across navigation and reloads. The demo starts with sample records and runs without an account or database.
 
+[Open the live demo on Vercel](https://v0-library-admin-panel-hazel.vercel.app)
+
 ## Explore the panel
 
 | Screen | What you can try |
